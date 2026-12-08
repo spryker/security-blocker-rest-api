@@ -12,7 +12,9 @@ use Generated\Shared\Transfer\RestAccessTokensAttributesTransfer;
 use Generated\Shared\Transfer\RestAgentAccessTokensRequestAttributesTransfer;
 use Generated\Shared\Transfer\RestErrorMessageTransfer;
 use Generated\Shared\Transfer\SecurityCheckAuthContextTransfer;
+use Spryker\ApiPlatform\Request\RequestAttribute;
 use Spryker\Glue\SecurityBlockerRestApi\SecurityBlockerRestApiConfig;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -34,6 +36,15 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityBlockerRestApiTester extends Actor
 {
     use _generated\SecurityBlockerRestApiTesterActions;
+
+    public const string IDENTITY_PROVIDER = 'keycloak';
+
+    public const string CLIENT_IP = '203.0.113.7';
+
+    /**
+     * @uses \Spryker\Glue\SecurityBlockerRestApi\EventSubscriber\AbstractIdentityProviderAccessTokenLoginAttemptSubscriber::ROUTE_PARAMETER_IDENTITY_PROVIDER
+     */
+    protected const string ROUTE_PARAMETER_IDENTITY_PROVIDER = 'identityProvider';
 
     /**
      * @uses \Spryker\Glue\AgentAuthRestApi\AgentAuthRestApiConfig::RESPONSE_CODE_INVALID_LOGIN
@@ -92,5 +103,17 @@ class SecurityBlockerRestApiTester extends Actor
         return (new RestErrorMessageTransfer())
             ->setCode(static::RESPONSE_INVALID_LOGIN)
             ->setStatus(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function createIdentityProviderAccessTokenRequest(
+        ?string $resourceClass,
+        string $method = Request::METHOD_POST,
+        ?string $identityProvider = self::IDENTITY_PROVIDER
+    ): Request {
+        $request = Request::create(sprintf('/identity-providers/%s/access-tokens', static::IDENTITY_PROVIDER), $method, [], [], [], ['REMOTE_ADDR' => static::CLIENT_IP]);
+        $request->attributes->set(RequestAttribute::API_RESOURCE_CLASS, $resourceClass);
+        $request->attributes->set(static::ROUTE_PARAMETER_IDENTITY_PROVIDER, $identityProvider);
+
+        return $request;
     }
 }

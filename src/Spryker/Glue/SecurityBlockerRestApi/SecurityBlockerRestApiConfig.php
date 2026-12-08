@@ -86,6 +86,26 @@ class SecurityBlockerRestApiConfig extends AbstractBundleConfig
 
     /**
      * Specification:
+     * - Entity type of the login attempt counter per source IP and identity provider of the Storefront API
+     *   `POST /identity-providers/{identityProvider}/access-tokens` endpoint.
+     * - Falls back to the default security blocker settings unless a settings expander plugin provides this type.
+     *
+     * @api
+     */
+    public const string SECURITY_BLOCKER_STOREFRONT_API_IDENTITY_PROVIDER_ENTITY_TYPE = 'storefront-api-identity-provider';
+
+    /**
+     * Specification:
+     * - Entity type of the login attempt counter per source IP and identity provider of the Backend API
+     *   `POST /identity-providers/{identityProvider}/access-tokens` endpoint.
+     * - Falls back to the default security blocker settings unless a settings expander plugin provides this type.
+     *
+     * @api
+     */
+    public const string SECURITY_BLOCKER_BACKEND_API_IDENTITY_PROVIDER_ENTITY_TYPE = 'backend-api-identity-provider';
+
+    /**
+     * Specification:
      * - Login protection strategy that counts and blocks the failed `access-tokens` and `agent-access-tokens` logins per source IP and username only.
      *
      * @api
@@ -111,6 +131,7 @@ class SecurityBlockerRestApiConfig extends AbstractBundleConfig
     /**
      * Specification:
      * - Returns the `error_description` of the HTTP 429 response of the OAuth `POST /token` endpoints.
+     * - Returns also the `detail` of the HTTP 429 response of the `POST /identity-providers/{identityProvider}/access-tokens` endpoints.
      * - RFC 6749 section 5.2 allows ASCII characters only, so the text is not translated.
      *
      * @api
@@ -130,6 +151,8 @@ class SecurityBlockerRestApiConfig extends AbstractBundleConfig
      *   the account before the credentials are checked, a successful login resets the account counter, and the `POST /token` endpoints are protected the same way.
      * - A project strategy adds its key to the `SecurityBlockerRestApiFactory::createLoginProtection*StrategyResolver()` methods; the `POST /token` endpoints protect nothing under it.
      * - A key no strategy resolver knows fails with an exception.
+     * - Does not apply to the `POST /identity-providers/{identityProvider}/access-tokens` endpoints. They have no username,
+     *   so they always count and block failed sign-ins per source IP and identity provider.
      *
      * @api
      */
